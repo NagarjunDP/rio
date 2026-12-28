@@ -1,0 +1,180 @@
+{
+  "selected_model": "5a. LogisticReg + Word+Char TF-IDF",
+  "use_hierarchical": false,
+  "dataset_size_raw": 47692,
+  "dataset_size_clean": 43406,
+  "train_size": 34724,
+  "test_size": 8682,
+  "cv_macro_f1": 86.19,
+  "binary_metrics": {
+    "accuracy": 90.46,
+    "macro_f1": 77.5,
+    "bullying_precision": 92.14,
+    "bullying_recall": 97.15
+  },
+  "six_class_metrics": {
+    "testing_accuracy": 87.86,
+    "macro_f1": 86.5,
+    "weighted_f1": 87.9,
+    "precision_macro": 86.56,
+    "recall_macro": 86.55
+  },
+  "model_comparison": [
+    {
+      "name": "1. Logistic Regression + Word TF-IDF",
+      "train_acc": 95.35,
+      "test_acc": 86.83,
+      "macro_f1": 85.46,
+      "precision_macro": 85.6,
+      "recall_macro": 85.49
+    },
+    {
+      "name": "2. Calibrated LinearSVC + Word TF-IDF",
+      "train_acc": 97.51,
+      "test_acc": 87.27,
+      "macro_f1": 85.73,
+      "precision_macro": 85.82,
+      "recall_macro": 85.83
+    },
+    {
+      "name": "3. Multinomial NB + Word TF-IDF",
+      "train_acc": 87.49,
+      "test_acc": 80.02,
+      "macro_f1": 77.08,
+      "precision_macro": 78.37,
+      "recall_macro": 77.62
+    },
+    {
+      "name": "4. XGBoost + Word TF-IDF",
+      "train_acc": 92.58,
+      "test_acc": 87.38,
+      "macro_f1": 85.98,
+      "precision_macro": 86.53,
+      "recall_macro": 86.11
+    },
+    {
+      "name": "5a. LogisticReg + Word+Char TF-IDF",
+      "train_acc": 97.63,
+      "test_acc": 87.86,
+      "macro_f1": 86.5,
+      "precision_macro": 86.56,
+      "recall_macro": 86.55
+    },
+    {
+      "name": "5b. Calibrated LinearSVC + Word+Char",
+      "train_acc": 98.71,
+      "test_acc": 87.91,
+      "macro_f1": 86.47,
+      "precision_macro": 86.5,
+      "recall_macro": 86.54
+    }
+  ],
+  "class_performance": [
+    {
+      "category": "age",
+      "precision": 96.1,
+      "recall": 97.9,
+      "f1": 97.0,
+      "accuracy": 97.9,
+      "support": 1587
+    },
+    {
+      "category": "ethnicity",
+      "precision": 98.3,
+      "recall": 98.5,
+      "f1": 98.4,
+      "accuracy": 98.5,
+      "support": 1567
+    },
+    {
+      "category": "gender",
+      "precision": 91.4,
+      "recall": 86.0,
+      "f1": 88.6,
+      "accuracy": 86.0,
+      "support": 1505
+    },
+    {
+      "category": "not_cyberbullying",
+      "precision": 69.0,
+      "recall": 65.8,
+      "f1": 67.4,
+      "accuracy": 65.8,
+      "support": 1248
+    },
+    {
+      "category": "other_cyberbullying",
+      "precision": 68.2,
+      "recall": 75.4,
+      "f1": 71.6,
+      "accuracy": 75.4,
+      "support": 1184
+    },
+    {
+      "category": "religion",
+      "precision": 96.3,
+      "recall": 95.7,
+      "f1": 96.0,
+      "accuracy": 95.7,
+      "support": 1591
+    }
+  ],
+  "confusion_matrix": [
+    [
+      1553,
+      0,
+      3,
+      18,
+      13,
+      0
+    ],
+    [
+      0,
+      1544,
+      1,
+      6,
+      13,
+      3
+    ],
+    [
+      2,
+      6,
+      1294,
+      99,
+      101,
+      3
+    ],
+    [
+      41,
+      11,
+      52,
+      821,
+      276,
+      47
+    ],
+    [
+      18,
+      3,
+      59,
+      206,
+      893,
+      5
+    ],
+    [
+      2,
+      6,
+      7,
+      40,
+      13,
+      1523
+    ]
+  ],
+  "classes": [
+    "age",
+    "ethnicity",
+    "gender",
+    "not_cyberbullying",
+    "other_cyberbullying",
+    "religion"
+  ]
+}

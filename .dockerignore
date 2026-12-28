@@ -1,0 +1,15 @@
+.git
+.DS_Store
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+notebooks/
+models/backup/
+backup/
+images/
+tests/
+*.log
+.venv/
+venv/

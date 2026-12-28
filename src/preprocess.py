@@ -1,115 +1,176 @@
 import re
-from symspellpy.symspellpy import SymSpell, Verbosity
-import pkg_resources
-import spacy
 
-nlp = spacy.load("en_core_web_sm")
-
-def clean_text(text):
-    text = re.sub(r'<.*?>', '', text)                             # remove HTML
-    text = re.sub(r'http\S+|www\S+', '', text)                    # remove URLs
-    text = re.sub(r'#\w+', '', text)                              # remove hashtags
-    text = re.sub(r'[\U00010000-\U0010ffff]', '', text)           # remove emojis
-    text = re.sub(r'[^\w\s\']', '', text)                         # remove punctuation except apostrophe
-    text = re.sub(r'[^\x00-\x7F]+', '', text)                     # remove remaining non-ascii
-    text = re.sub(r'@\w+','',text)                                # remove @
-    text = re.sub(r'\s+', ' ', text).strip()                      # remove extra spaces
-    return text
-
-# for slangs we are making a dictionary and use that using regex to replace those slangs into meaningful words
-
-slang_dict = {
+# Contractions and common social media slang (preserving negation & meaning)
+CONTRACTIONS_AND_SLANG = {
+    "ain't": "is not",
+    "aint": "is not",
+    "aren't": "are not",
+    "arent": "are not",
+    "can't": "cannot",
+    "cant": "cannot",
+    "couldn't": "could not",
+    "couldnt": "could not",
+    "didn't": "did not",
+    "didnt": "did not",
+    "doesn't": "does not",
+    "doesnt": "does not",
+    "don't": "do not",
+    "dont": "do not",
+    "hadn't": "had not",
+    "hasn't": "has not",
+    "haven't": "have not",
+    "he's": "he is",
+    "hes": "he is",
+    "i'd": "i would",
+    "i'll": "i will",
+    "i'm": "i am",
+    "im": "i am",
+    "i've": "i have",
+    "isn't": "is not",
+    "isnt": "is not",
+    "it's": "it is",
+    "let's": "let us",
+    "mightn't": "might not",
+    "mustn't": "must not",
+    "shan't": "shall not",
+    "she's": "she is",
+    "shes": "she is",
+    "shouldn't": "should not",
+    "shouldnt": "should not",
+    "that's": "that is",
+    "there's": "there is",
+    "they're": "they are",
+    "theyre": "they are",
+    "wasn't": "was not",
+    "wasnt": "was not",
+    "we're": "we are",
+    "weren't": "were not",
+    "werent": "were not",
+    "what's": "what is",
+    "won't": "will not",
+    "wont": "will not",
+    "wouldn't": "would not",
+    "wouldnt": "would not",
+    "you'd": "you would",
+    "you'll": "you will",
+    "you're": "you are",
+    "youre": "you are",
+    "you've": "you have",
     "u": "you",
     "ur": "your",
     "r": "are",
-    "y": "why",
-    "ya": "you",
-    "tho": "though",
-    "thx": "thanks",
-    "ty": "thank you",
     "pls": "please",
     "plz": "please",
+    "thx": "thanks",
+    "ty": "thank you",
     "idk": "i do not know",
     "imo": "in my opinion",
     "imho": "in my humble opinion",
-    "btw": "by the way",
-    "brb": "be right back",
-    "bbl": "be back later",
-    "lol": "laugh out loud",
-    "lmao": "laughing my ass off",
-    "rofl": "rolling on the floor laughing",
-    "wtf": "what the fuck",
-    "omg": "oh my god",
     "tbh": "to be honest",
-    "ikr": "i know right",
     "smh": "shaking my head",
-    "nvm": "never mind",
+    "ngl": "not going to lie",
+    "irl": "in real life",
+    "btw": "by the way",
+    "omg": "oh my god",
+    "wtf": "what the hell",
+    "af": "as hell",
     "bc": "because",
     "bcz": "because",
-    "coz": "because",
     "cuz": "because",
-    "wanna": "want to",
-    "gonna": "going to",
-    "gotta": "got to",
-    "lemme": "let me",
-    "kinda": "kind of",
-    "sorta": "sort of",
-    "ain't": "is not",
-    "dont": "do not",
-    "doesnt": "does not",
-    "cant": "cannot",
-    "wont": "will not",
-    "isnt": "is not",
-    "arent": "are not",
-    "shouldnt": "should not",
-    "wouldnt": "would not",
-    "couldnt": "could not",
+    "dm": "direct message",
+    "rn": "right now",
+    "msg": "message",
     "ppl": "people",
     "bro": "brother",
     "sis": "sister",
-    "dude": "man",
-    "ya'll": "you all",
-    "yall": "you all",
-    "luv": "love",
-    "xoxo": "hugs and kisses",
-    "af": "as fuck",
-    "fr": "for real",
-    "irl": "in real life",
-    "dm": "direct message",
-    "rt": "retweet"
+    "gonna": "going to",
+    "wanna": "want to",
+    "gotta": "got to",
+    "kinda": "kind of",
+    "sorta": "sort of",
+    "stfu": "shut up",
+    "gtfo": "get out",
+    "pos": "piece of garbage",
+    "idiotz": "idiot",
+    "stupd": "stupid",
+    "dum": "dumb",
 }
 
-def expand_slang(text):
-    for slang,full in slang_dict.items():
-        pattern = r'/b'+ slang + r'/b'
-        text = re.sub(pattern,full,text)
-    return text
+EMOJI_MAP = {
+    "😡": " emoji_angry ",
+    "🤬": " emoji_angry ",
+    "😠": " emoji_angry ",
+    "💩": " emoji_insult ",
+    "🤡": " emoji_clown ",
+    "🤮": " emoji_disgust ",
+    "🤢": " emoji_disgust ",
+    "👎": " emoji_thumbsdown ",
+    "💔": " emoji_heartbreak ",
+    "😢": " emoji_sad ",
+    "😭": " emoji_sad ",
+    "😂": " emoji_laugh ",
+    "🤣": " emoji_laugh ",
+    "😊": " emoji_smile ",
+    "😁": " emoji_smile ",
+    "❤️": " emoji_heart ",
+    "❤": " emoji_heart ",
+    "👍": " emoji_thumbsup ",
+    "🙏": " emoji_thanks ",
+    "🔥": " emoji_fire ",
+}
 
-sym_spell = SymSpell(max_dictionary_edit_distance=2, prefix_length=7)
+_URL_RE = re.compile(r"https?://\S+|www\.\S+", re.IGNORECASE)
+_HTML_RE = re.compile(r"<[^>]+>")
+_MENTION_RE = re.compile(r"@\w+")
+_HASHTAG_RE = re.compile(r"#(\w+)")
+_REPEAT_CHAR_RE = re.compile(r"(.)\1{2,}")
+_NON_WORD_RE = re.compile(r"[^a-z0-9_\s]")
+_WHITESPACE_RE = re.compile(r"\s+")
 
-dictionary_path = pkg_resources.resource_filename(
-    "symspellpy", "frequency_dictionary_en_82_765.txt")
 
-sym_spell.load_dictionary(dictionary_path, term_index=0, count_index=1)
+def full_preprocess(text: str) -> str:
+    """
+    Context-preserving NLP preprocessing for cyberbullying detection.
+    Preserves negation, pronouns, phrases, slang, repeated chars, and key emojis.
+    Identical function used in both training and inference.
+    """
+    if not isinstance(text, str):
+        return ""
 
-def correct_sentence(sentence):
-    suggestions = sym_spell.lookup_compound(sentence, max_edit_distance=2)
-    return suggestions[0].term
+    cleaned = text.strip()
+    if not cleaned:
+        return ""
 
-def spacy_process(text):
-    doc = nlp(text)
-    tokens = [
-        token.lemma_.lower()
-        for token in doc
-        if not token.is_stop and not token.is_punct
-    ]
-    return " ".join(tokens)
+    for emo, token in EMOJI_MAP.items():
+        if emo in cleaned:
+            cleaned = cleaned.replace(emo, token)
 
-def full_preprocess(text):
-    text = text.lower()
-    text = clean_text(text)
-    text = expand_slang(text)
-    text = correct_sentence(text)
-    text = spacy_process(text)
-    return text
+    cleaned = cleaned.lower()
+    cleaned = _URL_RE.sub(" ", cleaned)
+    cleaned = _HTML_RE.sub(" ", cleaned)
+    cleaned = _MENTION_RE.sub(" ", cleaned)
+    cleaned = _HASHTAG_RE.sub(r" \1 ", cleaned)
 
+    raw_tokens = cleaned.split()
+    expanded_tokens = []
+    for tok in raw_tokens:
+        stripped = tok.strip(".,!?;:\"'()[]{}")
+        if stripped in CONTRACTIONS_AND_SLANG:
+            expanded_tokens.extend(CONTRACTIONS_AND_SLANG[stripped].split())
+        else:
+            expanded_tokens.append(tok)
+
+    cleaned = " ".join(expanded_tokens)
+    cleaned = _REPEAT_CHAR_RE.sub(r"\1\1", cleaned)
+    cleaned = _NON_WORD_RE.sub(" ", cleaned)
+    cleaned = _WHITESPACE_RE.sub(" ", cleaned).strip()
+
+    if not cleaned:
+        return ""
+
+    final_tokens = []
+    for tok in cleaned.split():
+        mapped = CONTRACTIONS_AND_SLANG.get(tok, tok)
+        final_tokens.extend(mapped.split())
+
+    return " ".join(final_tokens)

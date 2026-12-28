@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CYBERSHIELD AI — Digital Safety Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Fixed Enterprise Sidebar -->
+    <aside class="sidebar">
+      <div class="brand-block">
+        <div class="brand-logo">
+          <i data-lucide="shield-check"></i>
+        </div>
+        <div class="brand-text">
+          <div class="brand-name">CYBERSHIELD AI</div>
+          <div class="brand-tagline">Making Every Digital Conversation Safer.</div>
+        </div>
+      </div>
+
+      <div class="nav-section-label">SECURITY OPERATIONS</div>
+      <nav class="sidebar-nav" id="sidebarNav">
+        <button class="nav-item active" data-page="overview">
+          <span class="nav-num">01</span>
+          <i data-lucide="layout-dashboard"></i>
+          <span>Overview</span>
+        </button>
+        <button class="nav-item" data-page="live">
+          <span class="nav-num">02</span>
+          <i data-lucide="radio"></i>
+          <span>Live Monitoring</span>
+          <span class="nav-live-dot" id="sidebarLiveDot"></span>
+        </button>
+        <button class="nav-item" data-page="analyze">
+          <span class="nav-num">03</span>
+          <i data-lucide="scan-search"></i>
+          <span>Message Analysis</span>
+        </button>
+        <button class="nav-item" data-page="group">
+          <span class="nav-num">04</span>
+          <i data-lucide="messages-square"></i>
+          <span>Group Safety</span>
+        </button>
+        <button class="nav-item" data-page="incidents">
+          <span class="nav-num">05</span>
+          <i data-lucide="shield-alert"></i>
+          <span>Incident Center</span>
+          <span class="nav-badge" id="pendingBadge">0</span>
+        </button>
+        <button class="nav-item" data-page="analytics">
+          <span class="nav-num">06</span>
+          <i data-lucide="bar-chart-3"></i>
+          <span>Analytics &amp; Reports</span>
+        </button>
+        <button class="nav-item" data-page="model">
+          <span class="nav-num">07</span>
+          <i data-lucide="cpu"></i>
+          <span>Model Intelligence</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-status-card">
+          <div class="status-row">
+            <span class="status-dot green"></span>
+            <span class="status-label">XGBoost Engine Active</span>
+          </div>
+          <div class="demo-mode-pill">
+            <i data-lucide="flask-conical"></i>
+            <span>DEMO MODE</span>
+          </div>
+        </div>
+        <div class="sidebar-meta-row">
+          <button class="btn-ghost-sm" id="openSettingsBtn">
+            <i data-lucide="settings"></i>
+            <span>Settings</span>
+          </button>
+          <span class="version-tag">v2.4.0</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper">
+      <!-- Top Navigation Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 class="page-title" id="topbarTitle">DIGITAL SAFETY COMMAND CENTER</h1>
+          <p class="page-subtitle" id="topbarSubtitle">Monitor digital conversations. Detect harmful behaviour. Protect students.</p>
+        </div>
+        <div class="topbar-right">
+          <div class="topbar-chip">
+            <span class="status-dot green"></span>
+            <span>System Online</span>
+          </div>
+          <div class="topbar-date" id="currentDate"></div>
+          <button class="icon-btn" id="notifBtn" title="Pending Reviews">
+            <i data-lucide="bell"></i>
+            <span class="notif-count" id="notifCount">0</span>
+          </button>
+          <div class="user-profile">
+            <div class="user-avatar">SA</div>
+            <div class="user-info">
+              <div class="user-name">School Administrator</div>
+              <div class="user-role">Safety Operations</div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dynamic Pages -->
+      <main class="content-area">
+        <!-- 01. OVERVIEW -->
+        <section class="page-view active" id="page-overview">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Messages Analyzed</span>
+                <div class="kpi-icon blue"><i data-lucide="message-square-text"></i></div>
+              </div>
+              <div class="kpi-value" id="kpiAnalyzed">—</div>
+              <div class="kpi-sub">Total scanned across active &amp; demo channels</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Potential Bullying Detected</span>
+                <div class="kpi-icon red"><i data-lucide="alert-triangle"></i></div>
+              </div>
+              <div class="kpi-value" id="kpiFlagged">—</div>
+              <div class="kpi-sub">Flagged by TF-IDF + XGBoost classifier</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Pending Reviews</span>
+                <div class="kpi-icon amber"><i data-lucide="clock"></i></div>
+              </div>
+              <div class="kpi-value" id="kpiPending">—</div>
+              <div class="kpi-sub">Awaiting teacher or administrator action</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Resolved Incidents</span>
+                <div class="kpi-icon green"><i data-lucide="check-circle-2"></i></div>
+              </div>
+              <div class="kpi-value" id="kpiResolved">—</div>
+              <div class="kpi-sub">Reviewed &amp; closed safety cases</div>
+            </div>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Cyberbullying Detection Activity</h2>
+                  <p class="card-desc">7-day message volume vs. flagged incidents</p>
+                </div>
+                <span class="badge-outline">Live + Demo Telemetry</span>
+              </div>
+              <div class="chart-box">
+                <canvas id="overviewActivityChart"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Threat Distribution</h2>
+                  <p class="card-desc">6-class breakdown across dataset &amp; live logs</p>
+                </div>
+                <span class="badge-outline">6 Categories</span>
+              </div>
+              <div class="chart-box">
+                <canvas id="overviewDonutChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">RECENT SECURITY INCIDENTS</h2>
+                <p class="card-desc">Latest flagged interactions requiring review or logged in Incident Center</p>
+              </div>
+              <button class="btn-secondary-sm" data-nav="incidents">View All Incidents</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Incident ID</th>
+                    <th>Platform</th>
+                    <th>Message Preview</th>
+                    <th>Category</th>
+                    <th>Risk</th>
+                    <th>Confidence</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="overviewIncidentsBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="section-header-row">
+            <div>
+              <h2 class="section-title">MONITORING CHANNELS</h2>
+              <p class="section-desc">Simulated school &amp; social integrations running in controlled DEMO MODE</p>
+            </div>
+          </div>
+          <div class="channels-grid" id="channelsGrid"></div>
+        </section>
+
+        <!-- 02. LIVE MONITORING -->
+        <section class="page-view" id="page-live">
+          <div class="live-controls-bar card">
+            <div class="live-stats-strip">
+              <div class="live-stat">
+                <span class="live-stat-label">Status</span>
+                <span class="status-pill idle" id="liveStatusPill">STOPPED</span>
+              </div>
+              <div class="live-stat">
+                <span class="live-stat-label">Processed</span>
+                <strong id="liveProcessed">0</strong>
+              </div>
+              <div class="live-stat">
+                <span class="live-stat-label">Potential Threats</span>
+                <strong class="text-red" id="liveThreats">0</strong>
+              </div>
+              <div class="live-stat">
+                <span class="live-stat-label">Safe Messages</span>
+                <strong class="text-green" id="liveSafe">0</strong>
+              </div>
+              <div class="live-stat">
+                <span class="live-stat-label">Pending Reviews</span>
+                <strong class="text-amber" id="livePending">0</strong>
+              </div>
+            </div>
+            <div class="live-btn-group">
+              <button class="btn-primary" id="btnLiveStart"><i data-lucide="play"></i> START MONITORING</button>
+              <button class="btn-secondary" id="btnLivePause" disabled><i data-lucide="pause"></i> PAUSE</button>
+              <button class="btn-secondary" id="btnLiveResume" disabled><i data-lucide="play-circle"></i> RESUME</button>
+              <button class="btn-danger" id="btnLiveStop" disabled><i data-lucide="square"></i> STOP</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Live Activity Feed</h2>
+                <p class="card-desc">Every incoming message is classified in real time by the XGBoost NLP model (DEMO MODE stream)</p>
+              </div>
+              <span class="badge-demo">DEMO STREAM • REAL ML</span>
+            </div>
+            <div class="live-feed" id="liveFeed">
+              <div class="empty-state">
+                <i data-lucide="radio"></i>
+                <h3>Monitoring Stream Ready</h3>
+                <p>Click <strong>START MONITORING</strong> to observe simulated incoming messages classified live by CyberShield AI.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 03. MESSAGE ANALYSIS -->
+        <section class="page-view" id="page-analyze">
+          <div class="analyze-grid">
+            <div class="card analyze-input-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Analyze Digital Message</h2>
+                  <p class="card-desc">Run instant NLP preprocessing, TF-IDF vectorization, and XGBoost classification</p>
+                </div>
+                <span class="badge-outline">Real-Time Inference</span>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="analyzePlatform">Platform Source</label>
+                  <select id="analyzePlatform" class="input-control">
+                    <option value="WhatsApp Groups">WhatsApp Groups</option>
+                    <option value="Instagram">Instagram</option>
+                    <option value="X / Twitter">X / Twitter</option>
+                    <option value="Discord">Discord</option>
+                    <option value="Online Communities">Online Communities</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="analyzeSender">Sender Name (Optional)</label>
+                  <input type="text" id="analyzeSender" class="input-control" placeholder="e.g., Student_14 or @username" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="analyzeInput">Message Content</label>
+                <textarea id="analyzeInput" class="textarea-control" rows="5" placeholder="Paste or type a message to analyze for potential cyberbullying..."></textarea>
+              </div>
+
+              <div class="chips-section">
+                <span class="chips-label">Example Scenarios:</span>
+                <div class="chips-row">
+                  <button class="chip-btn" data-example="Hey everyone, does anyone have the biology notes from today's lecture?">Normal Conversation</button>
+                  <button class="chip-btn" data-example="People from your religion shouldn't even be allowed in our school club.">Identity-Based Abuse</button>
+                  <button class="chip-btn" data-example="You are so stupid and annoying, nobody in class wants to sit near you.">Personal Harassment</button>
+                  <button class="chip-btn" data-example="Why is a little kid like you even trying to join the varsity team?">Threatening / Age Exclusion</button>
+                  <button class="chip-btn" data-example="Great presentation today! Loved the science fair demo you built.">Friendly Conversation</button>
+                </div>
+              </div>
+
+              <div class="analyze-actions">
+                <button class="btn-primary" id="btnAnalyze"><i data-lucide="sparkles"></i> Analyze Message</button>
+                <button class="btn-secondary" id="btnClearAnalyze"><i data-lucide="eraser"></i> Clear</button>
+              </div>
+            </div>
+
+            <div class="card analyze-result-card" id="analyzeResultCard">
+              <div class="empty-state">
+                <i data-lucide="shield-check"></i>
+                <h3>Awaiting Message Input</h3>
+                <p>Enter a message or select an example chip on the left, then click <strong>Analyze Message</strong> to inspect model predictions.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 04. GROUP SAFETY -->
+        <section class="page-view" id="page-group">
+          <div class="group-top-banner">
+            <div class="banner-left">
+              <span class="badge-demo">DEMONSTRATION SIMULATION</span>
+              <span>Controlled WhatsApp classroom group simulation processed through the live ML classifier.</span>
+            </div>
+            <div class="banner-actions">
+              <button class="btn-primary" id="btnStartGroupDemo"><i data-lucide="play"></i> Start Demo Conversation</button>
+              <button class="btn-secondary" id="btnResetGroupDemo"><i data-lucide="rotate-ccw"></i> Reset</button>
+            </div>
+          </div>
+
+          <div class="group-split">
+            <!-- Left: Realistic Messaging App -->
+            <div class="card chat-window-card">
+              <div class="chat-header">
+                <div class="chat-avatar">10A</div>
+                <div>
+                  <div class="chat-group-name">Class 10 – Section A</div>
+                  <div class="chat-participants">34 participants • Monitored by CyberShield AI</div>
+                </div>
+                <span class="badge-outline">WhatsApp Demo</span>
+              </div>
+              <div class="chat-messages" id="groupChatMessages">
+                <div class="empty-state compact">
+                  <i data-lucide="messages-square"></i>
+                  <h3>Ready to Simulate Group Chat</h3>
+                  <p>Click <strong>Start Demo Conversation</strong> to stream messages one by one.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: AI Monitoring Insights -->
+            <div class="card group-insights-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">AI MONITORING INSIGHTS</h2>
+                  <p class="card-desc">Real-time group safety telemetry</p>
+                </div>
+              </div>
+
+              <div class="group-kpi-grid">
+                <div class="mini-kpi">
+                  <span>Messages Scanned</span>
+                  <strong id="grpScanned">0</strong>
+                </div>
+                <div class="mini-kpi">
+                  <span>Potential Bullying</span>
+                  <strong class="text-red" id="grpFlagged">0</strong>
+                </div>
+                <div class="mini-kpi">
+                  <span>Safe Messages</span>
+                  <strong class="text-green" id="grpSafe">0</strong>
+                </div>
+                <div class="mini-kpi">
+                  <span>Pending Incidents</span>
+                  <strong class="text-amber" id="grpIncidents">0</strong>
+                </div>
+              </div>
+
+              <div class="group-chart-wrap">
+                <h3 class="sub-heading">Category Distribution</h3>
+                <div class="chart-box-sm">
+                  <canvas id="groupCategoryChart"></canvas>
+                </div>
+              </div>
+
+              <div class="group-alerts-wrap">
+                <h3 class="sub-heading">Detected Group Alerts</h3>
+                <div id="groupAlertsList" class="group-alerts-list">
+                  <div class="muted-note">No harmful messages detected yet.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 05. INCIDENT CENTER -->
+        <section class="page-view" id="page-incidents">
+          <div class="card">
+            <div class="incidents-toolbar">
+              <div class="filter-tabs" id="incidentFilterTabs">
+                <button class="tab-btn active" data-status="All Incidents">All Incidents</button>
+                <button class="tab-btn" data-status="New">New</button>
+                <button class="tab-btn" data-status="Under Review">Under Review</button>
+                <button class="tab-btn" data-status="Confirmed">Confirmed</button>
+                <button class="tab-btn" data-status="False Positive">False Positive</button>
+                <button class="tab-btn" data-status="Resolved">Resolved</button>
+              </div>
+              <button class="btn-secondary-sm" id="btnExportIncidentsCsv"><i data-lucide="download"></i> Export CSV</button>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table clickable-rows">
+                <thead>
+                  <tr>
+                    <th>Incident ID</th>
+                    <th>Date</th>
+                    <th>Platform</th>
+                    <th>Sender</th>
+                    <th>Message Preview</th>
+                    <th>Category</th>
+                    <th>Risk</th>
+                    <th>Confidence</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="incidentsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 06. ANALYTICS & REPORTS -->
+        <section class="page-view" id="page-analytics">
+          <div class="analytics-toolbar card">
+            <div class="toolbar-left">
+              <label for="analyticsDateFilter">Date Range:</label>
+              <select id="analyticsDateFilter" class="input-control compact-select">
+                <option value="7">Last 7 Days</option>
+                <option value="14">Last 14 Days</option>
+              </select>
+              <span class="badge-outline">Live Incident Store + Demo Telemetry</span>
+            </div>
+            <div class="toolbar-right">
+              <button class="btn-secondary" id="btnAnalyticsCsv"><i data-lucide="file-spreadsheet"></i> Export CSV</button>
+              <button class="btn-primary" id="btnPrintReport"><i data-lucide="printer"></i> Printable Incident Report</button>
+            </div>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-header"><h2 class="card-title">Daily Detection Trends</h2></div>
+              <div class="chart-box"><canvas id="analyticsTrendChart"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h2 class="card-title">Cyberbullying Category Distribution</h2></div>
+              <div class="chart-box"><canvas id="analyticsCatChart"></canvas></div>
+            </div>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-header"><h2 class="card-title">Platform Comparison (Analyzed vs Flagged)</h2></div>
+              <div class="chart-box"><canvas id="analyticsPlatformChart"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h2 class="card-title">Risk &amp; Incident Resolution Breakdown</h2></div>
+              <div class="chart-box"><canvas id="analyticsResolutionChart"></canvas></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 07. MODEL INTELLIGENCE -->
+        <section class="page-view" id="page-model">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-header"><span class="kpi-label">Classifier</span><div class="kpi-icon blue"><i data-lucide="cpu"></i></div></div>
+              <div class="kpi-value-sm">XGBoost</div>
+              <div class="kpi-sub">TF-IDF (5,000 features, 1-2 ngrams)</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-header"><span class="kpi-label">Dataset Size</span><div class="kpi-icon purple"><i data-lucide="database"></i></div></div>
+              <div class="kpi-value" id="mdlDatasetSize">47,692</div>
+              <div class="kpi-sub">Cyberbullying Tweets • 6 balanced classes</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-header"><span class="kpi-label">Testing Accuracy</span><div class="kpi-icon green"><i data-lucide="target"></i></div></div>
+              <div class="kpi-value" id="mdlTestAcc">81.36%</div>
+              <div class="kpi-sub">Train: 84.41% • Test split: 9,539 rows</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-header"><span class="kpi-label">Macro / Weighted F1</span><div class="kpi-icon amber"><i data-lucide="award"></i></div></div>
+              <div class="kpi-value" id="mdlF1">81.83%</div>
+              <div class="kpi-sub">Precision: 82.45% • Recall: 81.36%</div>
+            </div>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Class-Wise Performance (Test Set, n = 9,539)</h2>
+                  <p class="card-desc">Verified evaluation metrics from training notebook</p>
+                </div>
+              </div>
+              <div class="chart-box"><canvas id="modelClassChart"></canvas></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Detailed Classification Report</h2>
+                  <p class="card-desc">Precision, Recall, F1-Score, and Class Accuracy</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Category</th>
+                      <th>Precision</th>
+                      <th>Recall</th>
+                      <th>F1-Score</th>
+                      <th>Accuracy</th>
+                      <th>Support</th>
+                    </tr>
+                  </thead>
+                  <tbody id="modelReportBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">NLP Preprocessing &amp; ML Architecture</h2>
+                <p class="card-desc">End-to-end pipeline executed on every message</p>
+              </div>
+            </div>
+            <div class="pipeline-steps" id="pipelineSteps"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Incident Detail Slide-Over Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="incident-drawer" id="incidentDrawer">
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-id" id="drawerId">INC-1001</div>
+        <div class="drawer-subtitle" id="drawerMeta">WhatsApp Groups • 2026-12-27</div>
+      </div>
+      <button class="icon-btn" id="closeDrawerBtn"><i data-lucide="x"></i></button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>System Settings</h2>
+        <button class="icon-btn" id="closeSettingsBtn"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-item">
+          <div>
+            <strong>Environment Mode</strong>
+            <p>Demonstration Mode with real XGBoost inference &amp; local JSON persistence.</p>
+          </div>
+          <span class="badge-demo">DEMO MODE</span>
+        </div>
+        <div class="setting-item">
+          <div>
+            <strong>Uncertainty Threshold</strong>
+            <p>Predictions below 55% confidence are routed to Human Review Required.</p>
+          </div>
+          <span class="badge-outline">55.0%</span>
+        </div>
+        <div class="setting-item">
+          <div>
+            <strong>Model Artifact</strong>
+            <p>models/cyberbullying_model.pkl (XGBClassifier + TfidfVectorizer)</p>
+          </div>
+          <span class="status-dot green"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
